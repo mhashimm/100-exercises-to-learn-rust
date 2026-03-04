@@ -2,7 +2,14 @@
 //   When the description is invalid, instead, it should use a default description:
 //   "Description not provided".
 fn easy_ticket(title: String, description: String, status: Status) -> Ticket {
-    todo!()
+    let ticket = Ticket::new(title.clone(), description, status.clone());
+    ticket.unwrap_or_else(|err| {
+        match err {
+           s if s == "Title cannot be empty" => panic!("Title cannot be empty"),
+           s if s == "Title cannot be longer than 50 bytes" => panic!("Title cannot be longer than 50 bytes"),
+           _ => Ticket { description: "Description not provided".to_string(), title, status}
+        }
+    })
 }
 
 #[derive(Debug, PartialEq, Clone)]

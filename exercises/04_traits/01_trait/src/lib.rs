@@ -3,6 +3,22 @@
 //
 // Then implement the trait for `u32` and `i32`.
 
+trait IsEven<T> {
+    fn is_even(&self) -> bool;
+}
+
+impl IsEven<i32> for i32 {
+    fn is_even(&self) -> bool {
+        self % 2 == 0
+    }
+}
+
+impl IsEven<u32> for u32 {
+    fn is_even(&self) -> bool {
+        self % 2 == 0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

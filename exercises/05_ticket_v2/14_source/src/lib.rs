@@ -1,4 +1,6 @@
-use crate::status::Status;
+use crate::status::{ParseStatusError, Status};
+use thiserror::*;
+//use crate::status::ParseStatusError;
 
 // We've seen how to declare modules in one of the earliest exercises, but
 // we haven't seen how to extract them into separate files.
@@ -13,7 +15,7 @@ mod status;
 // TODO: Add a new error variant to `TicketNewError` for when the status string is invalid.
 //   When calling `source` on an error of that variant, it should return a `ParseStatusError` rather than `None`.
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Error, Debug)]
 pub enum TicketNewError {
     #[error("Title cannot be empty")]
     TitleCannotBeEmpty,
@@ -23,7 +25,15 @@ pub enum TicketNewError {
     DescriptionCannotBeEmpty,
     #[error("Description cannot be longer than 500 bytes")]
     DescriptionTooLong,
+    #[error("`invalid` is not a valid status. Use one of: ToDo, InProgress, Done")]    
+    ParseStatusError(#[from] crate::ParseStatusError),
 }
+
+// impl From<ParseStatusError> for TicketNewError {
+//     fn from(value: ParseStatusError) -> Self {
+//         value.into()
+//     }
+// }
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Ticket {
@@ -49,10 +59,10 @@ impl Ticket {
 
         // TODO: Parse the status string into a `Status` enum.
 
-        Ok(Ticket {
+        Ok(Ticket { 
             title,
             description,
-            status,
+            status: Status::try_from(status)?
         })
     }
 }
