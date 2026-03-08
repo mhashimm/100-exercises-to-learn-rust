@@ -4,7 +4,15 @@
 use std::thread;
 
 pub fn sum(slice: &'static [i32]) -> i32 {
-    todo!()
+    let mid = slice.len() / 2;
+    let left = &slice[..mid];
+    let right = &slice[mid..];
+    let threads = vec![
+        thread::spawn(|| left.iter().sum::<i32>()),
+        thread::spawn(|| right.iter().sum()),
+    ];
+    threads.into_iter().map(|t| t.join().unwrap()).sum()
+    
 }
 
 #[cfg(test)]

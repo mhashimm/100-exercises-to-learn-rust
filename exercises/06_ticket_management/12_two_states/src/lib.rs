@@ -44,8 +44,20 @@ impl TicketStore {
         }
     }
 
-    pub fn add_ticket(&mut self, ticket: Ticket) {
-        self.tickets.push(ticket);
+    pub fn add_ticket(&mut self, ticket: TicketDraft) -> TicketId {
+        let ticket_id = TicketId(self.tickets.len()as u64);
+        let ticket = Ticket {
+            description: ticket.description,
+            title: ticket.title,
+            id: ticket_id,
+            status: Status::ToDo,
+        };
+        self.tickets.push(ticket.into());
+        ticket_id
+    }
+
+    pub fn get<'a>(&'a self, ticket_id: TicketId) -> Option<&'a Ticket> {
+        self.tickets.get(ticket_id.0 as usize)
     }
 }
 

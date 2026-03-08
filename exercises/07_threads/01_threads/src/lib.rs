@@ -15,7 +15,15 @@
 use std::thread;
 
 pub fn sum(v: Vec<i32>) -> i32 {
-    todo!()
+    let mid = v.len() / 2;
+    let left_half= v[..mid].to_vec();
+    let right_half = v[mid..].to_vec();
+    let threads = vec![
+        thread::spawn(move || left_half.iter().sum::<i32>()),
+        thread::spawn(move || right_half.iter().sum()),
+    ];
+    threads.into_iter().map(|t| t.join().unwrap()).sum()
+
 }
 
 #[cfg(test)]
